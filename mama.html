@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooking Mama</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #FFE5E5 0%, #FFB6C1 100%);
+            overflow: hidden;
+            user-select: none;
+        }
+        
+        #gameContainer {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #mainMenu {
+            text-align: center;
+            background: white;
+            padding: 60px 80px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 5px solid #FF69B4;
+        }
+        
+        #mainMenu h1 {
+            font-size: 72px;
+            color: #FF1493;
+            margin-bottom: 20px;
+        }
+        
+        #mainMenu p {
+            font-size: 24px;
+            color: #FF69B4;
+            margin-bottom: 40px;
+        }
+        
+        .menuButton {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(255,20,147,0.4);
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .menuButton:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(255,20,147,0.6);
+        }
+        
+        #recipeSelect {
+            display: none;
+            text-align: center;
+        }
+        
+        .recipeCard {
+            display: inline-block;
+            background: white;
+            padding: 30px;
+            margin: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: 3px solid #FF69B4;
+        }
+        
+        .recipeCard:hover {
+            transform: scale(1.1);
+        }
+        
+        .recipeCard h3 {
+            font-size: 32px;
+            color: #FF1493;
+            margin-bottom: 10px;
+        }
+        
+        .recipeCard .emoji {
+            font-size: 80px;
+            margin-bottom: 10px;
+        }
+        
+        #gameScreen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        #canvas {
+            display: block;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        
+        #topBar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        #topBar h2 {
+            font-size: 28px;
+            color: #FF1493;
+        }
+        
+        #progressBar {
+            width: 300px;
+            height: 30px;
+            background: #FFE5E5;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #FF69B4;
+        }
+        
+        #progressFill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #FF69B4, #FF1493);
+            transition: width 0.3s;
+        }
+        
+        #score {
+            font-size: 28px;
+            color: #FF1493;
+            font-weight: bold;
+        }
+        
+        #instructions {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-size: 24px;
+            color: #FF1493;
+            font-weight: bold;
+            z-index: 100;
+            text-align: center;
+        }
+        
+        #resultScreen {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 60px 80px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: 5px solid #FF69B4;
+        }
+        
+        #resultScreen h2 {
+            font-size: 64px;
+            color: #FF1493;
+            margin-bottom: 30px;
+        }
+        
+        #resultScreen .emoji {
+            font-size: 120px;
+            margin-bottom: 20px;
+        }
+        
+        #resultScreen p {
+            font-size: 32px;
+            color: #FF69B4;
+            margin-bottom: 40px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <div id="mainMenu">
+            <h1>Cooking Mama</h1>
+            <p>Let's cook delicious food!</p>
+            <button class="menuButton" onclick="showRecipeSelect()">Start Cooking</button>
+        </div>
+        
+        <div id="recipeSelect">
+            <h1 style="font-size: 48px; color: #FF1493; margin-bottom: 30px;">Choose a Recipe!</h1>
+            <div>
+                <div class="recipeCard" onclick="startRecipe('pancakes')">
+                    <div class="emoji">🥞</div>
+                    <h3>Pancakes</h3>
+                </div>
+                <div class="recipeCard" onclick="startRecipe('pizza')">
+                    <div class="emoji">🍕</div>
+                    <h3>Pizza</h3>
+                </div>
+                <div class="recipeCard" onclick="startRecipe('cake')">
+                    <div class="emoji">🎂</div>
+                    <h3>Cake</h3>
+                </div>
+            </div>
+            <button class="menuButton" onclick="showMainMenu()" style="margin-top: 30px;">Back</button>
+        </div>
+        
+        <div id="gameScreen">
+            <div id="topBar">
+                <h2 id="stepTitle">Step 1</h2>
+                <div id="progressBar">
+                    <div id="progressFill"></div>
+                </div>
+                <div id="score">Stars: 0</div>
+            </div>
+            <canvas id="canvas"></canvas>
+            <div id="instructions">Click to start!</div>
+        </div>
+        
+        <div id="resultScreen">
+            <div class="emoji" id="resultEmoji">🎉</div>
+            <h2 id="resultTitle">Great Job!</h2>
+            <p id="resultMessage">You scored: <span id="finalScore">0</span> Stars</p>
+            <button class="menuButton" onclick="showRecipeSelect()">Cook Again</button>
+            <button class="menuButton" onclick="showMainMenu()">Main Menu</button>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 600;
+        
+        let currentRecipe = null;
+        let currentStep = 0;
+        let score = 0;
+        let gameActive = false;
+        let gameState = {};
+        
+        const recipes = {
+            pancakes: {
+                name: 'Pancakes',
+                steps: [
+                    { type: 'crack', instruction: 'Crack 3 eggs! Click on them!' },
+                    { type: 'mix', instruction: 'Mix the batter! Move your mouse in circles!' },
+                    { type: 'pour', instruction: 'Pour the batter! Hold mouse button!' },
+                    { type: 'flip', instruction: 'Wait for golden brown, then click to flip!' }
+                ]
+            },
+            pizza: {
+                name: 'Pizza',
+                steps: [
+                    { type: 'roll', instruction: 'Roll the dough! Move your mouse around!' },
+                    { type: 'sauce', instruction: 'Spread the sauce! Move your mouse!' },
+                    { type: 'cheese', instruction: 'Add cheese! Click to sprinkle!' },
+                    { type: 'bake', instruction: 'Baking... wait for it!' }
+                ]
+            },
+            cake: {
+                name: 'Cake',
+                steps: [
+                    { type: 'crack', instruction: 'Crack eggs! Click on them!' },
+                    { type: 'mix', instruction: 'Mix ingredients! Move mouse in circles!' },
+                    { type: 'pour', instruction: 'Pour into pan! Hold mouse button!' },
+                    { type: 'bake', instruction: 'Baking... wait for it!' }
+                ]
+            }
+        };
+        
+        function showMainMenu() {
+            document.getElementById('mainMenu').classList.remove('hidden');
+            document.getElementById('recipeSelect').classList.add('hidden');
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'none';
+        }
+        
+        function showRecipeSelect() {
+            document.getElementById('mainMenu').classList.add('hidden');
+            document.getElementById('recipeSelect').classList.remove('hidden');
+            document.getElementById('recipeSelect').style.display = 'block';
+        }
+        
+        function startRecipe(recipeName) {
+            currentRecipe = recipes[recipeName];
+            currentStep = 0;
+            score = 0;
+            document.getElementById('recipeSelect').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            startStep();
+        }
+        
+        function startStep() {
+            if (currentStep >= currentRecipe.steps.length) {
+                showResults();
+                return;
+            }
+            
+            const step = currentRecipe.steps[currentStep];
+            document.getElementById('stepTitle').textContent = `Step ${currentStep + 1}: ${currentRecipe.name}`;
+            document.getElementById('instructions').textContent = step.instruction;
+            updateProgress();
+            initMiniGame(step.type);
+        }
+        
+        function updateProgress() {
+            const progress = (currentStep / currentRecipe.steps.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('score').textContent = `Stars: ${score}`;
+        }
+        
+        function completeStep(points) {
+            score += points;
+            updateProgress();
+            setTimeout(() => {
+                currentStep++;
+                startStep();
+            }, 1000);
+        }
+        
+        function showResults() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+            
+            const maxScore = currentRecipe.steps.length * 100;
+            const percentage = (score / maxScore) * 100;
+            
+            if (percentage >= 90) {
+                document.getElementById('resultEmoji').textContent = '⭐';
+                document.getElementById('resultTitle').textContent = 'Perfect!';
+            } else if (percentage >= 70) {
+                document.getElementById('resultEmoji').textContent = '😊';
+                document.getElementById('resultTitle').textContent = 'Great Job!';
+            } else {
+                document.getElementById('resultEmoji').textContent = '👍';
+                document.getElementById('resultTitle').textContent = 'Good Try!';
+            }
+        }
+        
+        function initMiniGame(type) {
+            gameActive = true;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            canvas.onmousemove = null;
+            canvas.onclick = null;
+            canvas.onmousedown = null;
+            canvas.onmouseup = null;
+            
+            if (type === 'crack') {
+                initCrackEggs();
+            } else if (type === 'mix') {
+                initMixing();
+            } else if (type === 'pour') {
+                initPouring();
+            } else if (type === 'flip') {
+                initFlipping();
+            } else if (type === 'roll') {
+                initMixing();
+            } else if (type === 'sauce') {
+                initMixing();
+            } else if (type === 'cheese') {
+                initCrackEggs();
+            } else if (type === 'bake') {
+                initBaking();
+            }
+        }
+        
+        function initCrackEggs() {
+            gameState.eggs = [
+                { x: 200, y: 300, cracked: false },
+                { x: 400, y: 300, cracked: false },
+                { x: 600, y: 300, cracked: false }
+            ];
+            drawCrackEggs();
+            
+            canvas.onclick = (e) => {
+                if (!gameActive) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                gameState.eggs.forEach(egg => {
+                    const dist = Math.sqrt((x - egg.x) ** 2 + (y - egg.y) ** 2);
+                    if (dist < 40 && !egg.cracked) {
+                        egg.cracked = true;
+                        drawCrackEggs();
+                        if (gameState.eggs.every(e => e.cracked)) {
+                            gameActive = false;
+                            completeStep(100);
+                        }
+                    }
+                });
+            };
+        }
+        
+        function drawCrackEggs() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#FFE5B4';
+            ctx.beginPath();
+            ctx.arc(400, 450, 150, 0, Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+            
+            gameState.eggs.forEach(egg => {
+                if (!egg.cracked) {
+                    ctx.fillStyle = '#F5F5DC';
+                    ctx.beginPath();
+                    ctx.ellipse(egg.x, egg.y, 35, 45, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#DEB887';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(egg.x, egg.y, 25, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+        }
+        
+        function initMixing() {
+            gameState.mixProgress = 0;
+            gameState.lastX = 0;
+            gameState.lastY = 0;
+            drawMixing();
+            
+            canvas.onmousemove = (e) => {
+                if (!gameActive) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                if (gameState.lastX !== 0) {
+                    gameState.mixProgress += Math.abs(x - gameState.lastX) + Math.abs(y - gameState.lastY);
+                }
+                gameState.lastX = x;
+                gameState.lastY = y;
+                drawMixing();
+                
+                if (gameState.mixProgress > 3000) {
+                    gameActive = false;
+                    completeStep(100);
+                }
+            };
+        }
+        
+        function drawMixing() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#FFE5B4';
+            ctx.beginPath();
+            ctx.arc(400, 350, 180, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 8;
+            ctx.stroke();
+            
+            const mixAmount = Math.min(gameState.mixProgress / 3000, 1);
+            ctx.fillStyle = `rgb(255, ${255 - mixAmount * 100}, 200)`;
+            ctx.beginPath();
+            ctx.arc(400, 350, 150, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#C0C0C0';
+            ctx.fillRect(380, 200, 40, 200);
+            
+            ctx.fillStyle = '#FF1493';
+            ctx.font = 'bold 24px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${Math.floor(mixAmount * 100)}%`, 400, 150);
+        }
+        
+        function initPouring() {
+            gameState.pourProgress = 0;
+            gameState.pouring = false;
+            drawPouring();
+            
+            canvas.onmousedown = () => { gameState.pouring = true; };
+            canvas.onmouseup = () => { gameState.pouring = false; };
+            
+            const pourInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(pourInterval);
+                    return;
+                }
+                if (gameState.pouring) {
+                    gameState.pourProgress += 2;
+                    drawPouring();
+                    if (gameState.pourProgress >= 100) {
+                        gameActive = false;
+                        clearInterval(pourInterval);
+                        completeStep(100);
+                    }
+                }
+            }, 50);
+        }
+        
+        function drawPouring() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#2F4F4F';
+            ctx.fillRect(250, 400, 300, 150);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(250, 400, 300, 150);
+            
+            ctx.fillStyle = '#FFE5B4';
+            ctx.beginPath();
+            ctx.arc(400, 200, 80, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (gameState.pouring) {
+                ctx.fillStyle = '#FFEBCD';
+                ctx.fillRect(390, 250, 20, 150);
+            }
+            
+            if (gameState.pourProgress > 0) {
+                const radius = (gameState.pourProgress / 100) * 100;
+                ctx.fillStyle = '#FFEBCD';
+                ctx.beginPath();
+                ctx.arc(400, 475, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            ctx.fillStyle = '#FFE5E5';
+            ctx.fillRect(300, 100, 200, 30);
+            ctx.fillStyle = '#FF69B4';
+            ctx.fillRect(300, 100, gameState.pourProgress * 2, 30);
+            ctx.strokeRect(300, 100, 200, 30);
+        }
+        
+        function initFlipping() {
+            gameState.cookProgress = 0;
+            gameState.flipped = false;
+            drawFlipping();
+            
+            const cookInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(cookInterval);
+                    return;
+                }
+                gameState.cookProgress += 1;
+                drawFlipping();
+                if (gameState.cookProgress >= 100 && !gameState.flipped) {
+                    document.getElementById('instructions').textContent = 'Click NOW to flip!';
+                }
+            }, 30);
+            
+            canvas.onclick = () => {
+                if (!gameActive || gameState.flipped) return;
+                if (gameState.cookProgress >= 80) {
+                    gameState.flipped = true;
+                    gameActive = false;
+                    clearInterval(cookInterval);
+                    completeStep(100);
+                }
+            };
+        }
+        
+        function drawFlipping() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#2F4F4F';
+            ctx.fillRect(250, 400, 300, 150);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(250, 400, 300, 150);
+            
+            const color = Math.min(gameState.cookProgress * 2, 200);
+            ctx.fillStyle = `rgb(255, ${255 - color}, 100)`;
+            ctx.beginPath();
+            ctx.arc(400, 475, 100, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#FFE5E5';
+            ctx.fillRect(300, 100, 200, 30);
+            ctx.fillStyle = '#FF69B4';
+            ctx.fillRect(300, 100, gameState.cookProgress * 2, 30);
+            ctx.strokeRect(300, 100, 200, 30);
+        }
+        
+        function initBaking() {
+            gameState.bakeProgress = 0;
+            const bakeInterval = setInterval(() => {
+                if (!gameActive) {
+                    clearInterval(bakeInterval);
+                    return;
+                }
+                gameState.bakeProgress += 1;
+                drawBaking();
+                if (gameState.bakeProgress >= 100) {
+                    gameActive = false;
+                    clearInterval(bakeInterval);
+                    completeStep(100);
+                }
+            }, 50);
+        }
+        
+        function drawBaking() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(200, 250, 400, 250);
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(200, 250, 400, 250);
+            
+            const color = Math.min(gameState.bakeProgress * 2, 200);
+            ctx.fillStyle = `rgb(255, ${255 - color}, 100)`;
+            ctx.beginPath();
+            ctx.arc(400, 375, 80, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.fillStyle = '#FFE5E5';
+            ctx.fillRect(300, 150, 200, 30);
+            ctx.fillStyle = '#FF69B4';
+            ctx.fillRect(300, 150, gameState.bakeProgress * 2, 30);
+            ctx.strokeRect(300, 150, 200, 30);
+        }
+        
+        showMainMenu();
+    </script>
+</body>
+</html>
